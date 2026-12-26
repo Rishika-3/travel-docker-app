@@ -7,7 +7,7 @@ pipeline {
     }
     stages {
         stage('Code') {
-            steps { git branch: 'main', url: 'https://github.com/YOUR_GITHUB_USER/travel-docker-app.git' }
+            steps { git branch: 'main', url: 'https://github.com/Rishika-3/travel-docker-app.git' }
         }
         stage('CQA') {
             steps {
