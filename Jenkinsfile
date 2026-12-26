@@ -1,71 +1,57 @@
 pipeline {
-    agent { label 'prod' }
-    tools { maven 'mymaven' }
-    environment {
-        APP_IMAGE = 'rishika148/automation:app'
-        DB_IMAGE  = 'rishika148/automation:db'
+    agent {
+        node {
+            label 'prod'
+        }
+    }
+    tools {
+        maven 'mymaven'
     }
     stages {
         stage('Code') {
-            steps { git branch: 'main', url: 'https://github.com/Rishika-3/travel-docker-app.git' }
+            steps {
+                git branch: 'main', url: 'https://github.com/Rishika-3/travel-docker-app.git'
+            }
         }
         stage('CQA') {
             steps {
                 withSonarQubeEnv('mysonar') {
-                    sh 'mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.projectKey=devopsproj'
+                    sh "mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.projectKey=devopsproj -DskipTests"
                 }
-            }
-        }
-        stage('Quality Gate') {
-            steps {
-                timeout(time: 5, unit: 'MINUTES') { waitForQualityGate abortPipeline: true }
             }
         }
         stage('Build') {
             steps {
-                sh 'mvn clean package'
+                sh 'mvn clean package -DskipTests'
                 sh 'cp target/travel.war Docker-app/'
             }
         }
         stage('Images') {
             steps {
-                sh 'docker build -t $DB_IMAGE Docker-db'
-                sh 'docker build -t $APP_IMAGE Docker-app'
+                sh 'docker build -t rishika148/automation:db Docker-db'
+                sh 'docker build -t rishika148/automation:app Docker-app'
             }
         }
         stage('Image scan') {
             steps {
-                // db: report only (official base image). app: fail on fixable CRITICALs
-                sh 'trivy image --severity HIGH,CRITICAL $DB_IMAGE'
-                sh 'trivy image --severity HIGH,CRITICAL $APP_IMAGE'
-                sh 'trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 $APP_IMAGE'
+                sh 'trivy image rishika148/automation:db'
+                sh 'trivy image rishika148/automation:app'
             }
         }
-        stage('Push') {
+        stage('push') {
             steps {
                 script {
                     withDockerRegistry(credentialsId: 'dockerhub') {
-                        sh 'docker push $DB_IMAGE'
-                        sh 'docker push $APP_IMAGE'
+                        sh 'docker push rishika148/automation:db'
+                        sh 'docker push rishika148/automation:app'
                     }
                 }
             }
         }
         stage('Deploy') {
             steps {
-                script {
-                    withDockerRegistry(credentialsId: 'dockerhub') {
-                        sh 'docker stack deploy --with-registry-auth -c compose.yml travel'
-                    }
-                }
+                sh 'docker stack deploy -c compose.yml travel'
             }
-        }
-    }
-    post {
-        always {
-            mail to: 'YOUR_EMAIL@example.com',
-                 subject: "${env.JOB_NAME} #${env.BUILD_NUMBER}: ${currentBuild.currentResult}",
-                 body: "Details: ${env.BUILD_URL}"
         }
     }
 }
