@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in | Wayfarer Travels</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Wayfarer Travels</h1><p id="msg" role="status">Log in to plan your next trip.</p>
+<form method="post" action="login">
+  <label>Username <input name="username" required></label>
+  <label>Password <input name="password" type="password" required></label>
+  <button>Log in</button>
+</form>
+<p>New here? <a href="signup.html">Create an account</a></p></main>
+<script>
+const q = new URLSearchParams(location.search), m = document.getElementById('msg');
+if (q.has('error')) m.textContent = 'Wrong username or password.';
+if (q.has('created')) m.textContent = 'Account created. You can log in now.';
+</script></body></html>

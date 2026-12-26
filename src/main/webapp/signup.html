@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account | Wayfarer Travels</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Create your account</h1><p id="msg" role="status">All fields are required.</p>
+<form method="post" action="signup">
+  <label>Email <input name="email" type="email" maxlength="100" required></label>
+  <label>Username <input name="username" maxlength="50" required></label>
+  <label>Password (8 characters or more) <input name="password" type="password" minlength="8" required></label>
+  <label>Mobile number (10 digits) <input name="mobile" pattern="[0-9]{10}" inputmode="numeric" required></label>
+  <label>Date of birth <input name="dob" type="date" required></label>
+  <button>Create account</button>
+</form>
+<p><a href="index.html">Back to log in</a></p></main>
+<script>
+const e = new URLSearchParams(location.search).get('error'), m = document.getElementById('msg');
+if (e === 'exists') m.textContent = 'That username or email is already registered.';
+if (e === 'invalid') m.textContent = 'Check your details and try again.';
+</script></body></html>

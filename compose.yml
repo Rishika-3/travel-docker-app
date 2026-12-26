@@ -1,0 +1,39 @@
+version: "3.8"
+services:
+  app:
+    image: rishika148/automation:app
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/travel?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: travel
+      DB_PASSWORD: ${DB_PASSWORD:-travel123}
+      APP_SECRET: ${APP_SECRET:-change-this-long-random-secret}
+    networks:
+      - travelnet
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+  db:
+    image: rishika148/automation:db
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_USER: travel
+      MYSQL_PASSWORD: ${DB_PASSWORD:-travel123}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root123}
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - travelnet
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+networks:
+  travelnet:
+    driver: overlay
+volumes:
+  dbdata:
